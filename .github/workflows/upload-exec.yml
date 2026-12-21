@@ -1,0 +1,86 @@
+name: C/C++ Upload Executable
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: write
+
+jobs:
+  check-credentials:
+    runs-on: ubuntu-latest
+    outputs:
+      has_credentials: ${{ steps.check.outputs.has_credentials }}
+    steps:
+      - name: Check if credentials are set
+        id: check
+        run: |
+          if [[ -n "${{ secrets.DASHBOARD_USERNAME }}" && -n "${{ secrets.DASHBOARD_PASSWORD }}" ]]; then
+            echo "has_credentials=true" >> $GITHUB_OUTPUT
+          else
+            echo "Dashboard credentials are not set. Skipping upload."
+            echo "has_credentials=false" >> $GITHUB_OUTPUT
+          fi
+
+  build:
+    needs: check-credentials
+    if: needs.check-credentials.outputs.has_credentials == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install g++
+      run: sudo apt-get update && sudo apt-get install -y g++
+
+    - name: Install nlohmann/json
+      run: sudo apt-get install -y nlohmann-json3-dev
+
+    - name: Build exe
+      run: |
+        cd ${GITHUB_REPOSITORY##*/}; sed -i 's/\.\.\\\\include\\\\/..\/include\//g' linux/CommonLib/src/*.cpp; sed -i 's/\.\.\/CommonLib\//..\/linux\/CommonLib\//g' src/*.h src/*.cpp; g++ -o ${GITHUB_REPOSITORY##*/} src/*.cpp linux/CommonLib/src/*.cpp -Ilinux/CommonLib/include -std=c++20 -Os -DNDEBUG -DLOG_PROTO -fpermissive -static; EXIT_CODE=$?; exit $EXIT_CODE
+
+    - name: Get game name
+      run: |
+        if [[ -z "$GITHUB_REPOSITORY" ]]; then
+          echo "GITHUB_REPOSITORY is not set"
+          exit 1
+        fi
+        GAME_NAME="${{ vars.GAME_NAME }}"
+        GAME_NAME="${GAME_NAME:-${GITHUB_REPOSITORY##*/}}"
+        echo "GAME_NAME=$GAME_NAME" >> $GITHUB_ENV
+
+    - name: Authenticate
+      run: |
+        TOKEN_RESPONSE=$(curl -s -X POST https://api.playcasinoslots.xyz/api/auth/login \
+        -H "Content-Type: application/json" \
+        -d '{
+          "username": "${{ secrets.DASHBOARD_USERNAME }}",
+          "password": "${{ secrets.DASHBOARD_PASSWORD }}"
+        }')
+        OPERATOR_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.token')
+        echo "OPERATOR_TOKEN=$OPERATOR_TOKEN" >> $GITHUB_ENV
+
+    - name: Get versions
+      run: |
+        echo "Fetching versions for game: $GAME_NAME"
+        VERSIONS_RESPONSE=$(curl -s -X GET https://api.playcasinoslots.xyz/api/games/$GAME_NAME/versions -H "Authorization: Bearer $OPERATOR_TOKEN")
+        echo "VERSIONS_RESPONSE=$VERSIONS_RESPONSE" >> $GITHUB_ENV
+
+    - name: Get next version
+      run: |
+        if echo "$VERSIONS_RESPONSE" | jq -e 'length == 0' > /dev/null; then
+          echo "No versions found, starting with 1.0.0"
+          echo "NEXT_VERSION=1.0.0" >> $GITHUB_ENV
+          exit 0
+        fi
+        NEXT_VERSION=$(echo "$VERSIONS_RESPONSE" | jq -r '.[].version' | sort -V | tail -1 | awk -F. '{$NF=$NF+1; print}' OFS=.)
+        echo "NEXT_VERSION=$NEXT_VERSION" >> $GITHUB_ENV
+
+    - name: Upload exe to dashboard
+      run: |
+        curl -X POST https://api.playcasinoslots.xyz/api/games/$GAME_NAME/versions \
+        -H "Authorization: Bearer $OPERATOR_TOKEN" \
+        -F "version=$NEXT_VERSION" \
+        -F "platform=linux" \
+        -F "executable=@${GITHUB_REPOSITORY##*/}/${GITHUB_REPOSITORY##*/}"
