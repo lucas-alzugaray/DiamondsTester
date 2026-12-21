@@ -4,7 +4,7 @@
 #define CONFIGS \
     config(w_reel_sets_main, Weighted_values) \
 
-class GameTemplate_config :
+class DiamondsTester_config :
     public Slot_config
 
 {

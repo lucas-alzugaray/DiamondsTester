@@ -8,7 +8,7 @@ using array_scatter = array<uint64_t, 4>;
 
 #define STATS_CONTAINER  stats_container(scatter_dist, array_scatter) \
 
-class GameTemplate_stats :
+class DiamondsTester_stats :
     public Game_statistics
 {
 public:

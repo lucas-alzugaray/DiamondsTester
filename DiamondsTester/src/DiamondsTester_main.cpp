@@ -1,5 +1,5 @@
 //  ***************************************************************
-//  GameTemplate - Creation date: 25/03/2026 13:36:03
+//  DiamondsTester - Creation date: 25/03/2026 13:36:03
 //  -------------------------------------------------------------
 //  License: Uh, check for license.txt or license.md for that?
 //
@@ -21,14 +21,14 @@
 
 using namespace std;
 
-#include "GameTemplate.h"
+#include "DiamondsTester.h"
 
 
 int main()
 {
-    GameTemplate* game = new GameTemplate() ;
+    DiamondsTester* game = new DiamondsTester() ;
 
-    string game_name = "GameTemplate";
+    string game_name = "DiamondsTester";
 
     clock_t begin, end;
     double time_spent;

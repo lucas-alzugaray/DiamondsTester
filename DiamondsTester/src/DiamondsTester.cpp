@@ -1,7 +1,7 @@
-#include "GameTemplate.h"
+#include "DiamondsTester.h"
 #include <filesystem>
 
-void GameTemplate::generate_json(Game_info info)
+void DiamondsTester::generate_json(Game_info info)
 {
 	json j;
 
@@ -29,7 +29,7 @@ void GameTemplate::generate_json(Game_info info)
 	o << std::setw(2) << j << std::endl;
 }
 
-void GameTemplate::init(Game_info info)
+void DiamondsTester::init(Game_info info)
 {	
 	config.init(info);
 	Slot::init(info.n_reels, info.number_of_trackers, info.number_of_rows, info.bet, (unsigned)config.symbols_list.size());
@@ -56,7 +56,7 @@ void GameTemplate::init(Game_info info)
 
 }
 
-void GameTemplate::play(unsigned long long plays)
+void DiamondsTester::play(unsigned long long plays)
 {
 	unsigned using_reel_set;
 
@@ -180,7 +180,7 @@ void GameTemplate::play(unsigned long long plays)
 }
 
 #ifdef LOG_PROTO
-void GameTemplate::log_proto_play(string expected_command, bool condition)
+void DiamondsTester::log_proto_play(string expected_command, bool condition)
 {
 	json output;
 	if (command == expected_command && (condition)) {
@@ -195,7 +195,7 @@ void GameTemplate::log_proto_play(string expected_command, bool condition)
 	}
 }
 
-json GameTemplate::log_paytable()
+json DiamondsTester::log_paytable()
 {
 	json output = json::array();
 
@@ -211,7 +211,7 @@ json GameTemplate::log_paytable()
 
 	return output;
 }
-json GameTemplate::log_lines()
+json DiamondsTester::log_lines()
 {
 	json output = json::array();
 
@@ -220,7 +220,7 @@ json GameTemplate::log_lines()
 
 	return output;
 }
-json GameTemplate::log_symbols() //usado para enviar la correspondencia entre id de simbolo y nombre de simbolo al front
+json DiamondsTester::log_symbols() //usado para enviar la correspondencia entre id de simbolo y nombre de simbolo al front
 {
 	json output = json::array();
 	for (unsigned symbol_id = 0; symbol_id < config.symbols_list.size(); symbol_id++)

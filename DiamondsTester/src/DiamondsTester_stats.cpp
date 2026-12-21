@@ -1,6 +1,6 @@
-#include "GameTemplate_stats.h"
+#include "DiamondsTester_stats.h"
 
-json GameTemplate_stats::stats_to_json(unsigned stake)
+json DiamondsTester_stats::stats_to_json(unsigned stake)
 {
 	json resp;
 
@@ -17,7 +17,7 @@ json GameTemplate_stats::stats_to_json(unsigned stake)
 	return resp;
 }
 
-void GameTemplate_stats::print_stats(unsigned apuesta)
+void DiamondsTester_stats::print_stats(unsigned apuesta)
 {
 	/* SACAR COMENTARIO PARA IMPRIMIR TODAS LAS STATS
 #define stats(stats) cout << #stats << ": " << stats << "\n";

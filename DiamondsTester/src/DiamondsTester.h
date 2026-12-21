@@ -1,19 +1,19 @@
 #pragma once
 #include "../CommonLib/include/Slot.h"
 #include "../CommonLib/include/rnd_log.h"
-#include "GameTemplate_config.h"
-#include "GameTemplate_stats.h"
+#include "DiamondsTester_config.h"
+#include "DiamondsTester_stats.h"
 #include <iostream>
 #include <string>
 #include <regex>
 
-class GameTemplate :
+class DiamondsTester :
     public Slot
 {
 public:
     void generate_json(Game_info info);
-    GameTemplate_config config;
-    GameTemplate_stats stats;
+    DiamondsTester_config config;
+    DiamondsTester_stats stats;
 
     void init(Game_info info);
 
