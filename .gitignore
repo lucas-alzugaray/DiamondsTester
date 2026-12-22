@@ -3,3 +3,5 @@ bin/
 /DiamondsTester/game/results
 my.secrets
 my.variables
+/DiamondsTester/config*/
+/DiamondsTester/results*
